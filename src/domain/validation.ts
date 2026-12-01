@@ -8,6 +8,7 @@ import type {
   StudyMode,
   StudySession,
 } from '../types'
+import { parseCloze } from './cloze'
 import { isBoxNumber } from './leitner'
 
 /**
@@ -100,6 +101,9 @@ export function parseCard(value: unknown, mode: CardParseMode, now: number): Par
   if (kind === 'cloze') {
     const { noteId, source } = value
     if (!isNonEmptyString(noteId) || !isNonEmptyString(source)) return null
+    // The answer must be one of the blanks of its source text.
+    const blanks = parseCloze(source)
+    if (!blanks.ok || !blanks.blanks.includes(answer.trim())) return null
     return { card: { ...base, kind: 'cloze', noteId, source }, repaired }
   }
   if (kind === 'basic' || (kind === undefined && mode === 'repair')) {

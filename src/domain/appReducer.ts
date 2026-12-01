@@ -1,4 +1,5 @@
-import type { AppData, Deck, Flashcard, Settings, StudyMode } from '../types'
+import type { AppData, ClozeCard, Deck, Flashcard, Settings, StudyMode } from '../types'
+import { applyClozeSave } from './cloze'
 import {
   addBasicCard,
   addDeck,
@@ -21,6 +22,8 @@ export type AppAction =
   | { type: 'card/add'; id: string; deckId: string; question: string; answer: string; now: number }
   | { type: 'card/update'; id: string; question: string; answer: string }
   | { type: 'card/delete'; ids: string[] }
+  /** Creates or edits a cloze note with the cards planned by planClozeSave. */
+  | { type: 'cloze/save'; deckId: string; noteId: string; cards: ClozeCard[] }
   | { type: 'settings/update'; settings: Partial<Settings> }
   /** Starts a session, replacing any unfinished one (the UI asks first). */
   | { type: 'session/start'; id: string; deckId: string; mode: StudyMode; now: number }
@@ -44,6 +47,8 @@ export function appReducer(state: AppData, action: AppAction): AppData {
       return updateBasicCard(state, action.id, action.question, action.answer)
     case 'card/delete':
       return deleteCards(state, new Set(action.ids))
+    case 'cloze/save':
+      return applyClozeSave(state, action.deckId, action.noteId, action.cards)
     case 'settings/update':
       return { ...state, settings: { ...state.settings, ...action.settings } }
     case 'session/start': {

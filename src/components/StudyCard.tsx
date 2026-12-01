@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { TIMED_CARD_MS, TIMER_WARNING_MS } from '../domain/session'
 import { useCountdown } from '../hooks/useCountdown'
+import { ClozeText } from './ClozeText'
 import type { Flashcard, ReviewResult } from '../types'
 import { formatNumber } from '../utils/format'
 
@@ -70,14 +71,20 @@ export function StudyCard({ card, timed, onAnswer }: StudyCardProps) {
       {remaining !== null && <Timer remaining={remaining} />}
 
       <div className="study-card__face">
-        <p className="study-card__label">سوال</p>
+        <p className="study-card__label">{card.kind === 'cloze' ? 'جای خالی را کامل کنید' : 'سوال'}</p>
         <p className="study-card__text">{card.question}</p>
       </div>
 
       {revealed && (
         <div className="study-card__face study-card__face--answer" aria-live="polite">
           <p className="study-card__label">پاسخ</p>
-          <p className="study-card__text">{card.answer}</p>
+          {card.kind === 'cloze' ? (
+            <p className="study-card__text">
+              <ClozeText source={card.source} highlight={card.answer} />
+            </p>
+          ) : (
+            <p className="study-card__text">{card.answer}</p>
+          )}
         </div>
       )}
 

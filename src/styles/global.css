@@ -627,3 +627,98 @@ label.button:has(+ input:focus-visible) {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
+
+/* ---------- Deck page ---------- */
+
+.page__heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.tag {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  justify-self: start;
+}
+
+.note-row {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-inline-start: 4px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.note-row__header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.note-row__source {
+  overflow-wrap: anywhere;
+}
+
+.note-row__cards {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.note-row__cards li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-surface-muted);
+}
+
+.note-row__blank {
+  font-weight: 600;
+}
+
+.note-row__cards .card-row__meta {
+  grid-auto-flow: column;
+  align-items: center;
+}
+
+.cloze-blank {
+  background: var(--color-surface-muted);
+  color: inherit;
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-1);
+}
+
+.cloze-blank--active {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .note-row__header {
+    grid-template-columns: 1fr;
+  }
+}
