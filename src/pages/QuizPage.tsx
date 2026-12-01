@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { DeckNotFound } from '../components/DeckNotFound'
 import { EmptyState } from '../components/EmptyState'
 import {
   currentQuizItem,
@@ -19,18 +20,7 @@ export default function QuizPage() {
   const [quiz, setQuiz] = useState<QuizState | null>(null)
 
   const deck = data.decks.find((item) => item.id === deckId)
-  if (!deck) {
-    return (
-      <EmptyState
-        title="این مجموعه پیدا نشد"
-        action={
-          <Link to="/" className="button button--primary">
-            بازگشت به مجموعه‌ها
-          </Link>
-        }
-      />
-    )
-  }
+  if (!deck) return <DeckNotFound />
 
   const deckCards = data.cards.filter((card) => card.deckId === deck.id)
 

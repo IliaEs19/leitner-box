@@ -1,12 +1,11 @@
 import { useId, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BoxBadge } from '../components/BoxBadge'
 import { EmptyState } from '../components/EmptyState'
+import { ReviewState } from '../components/ReviewState'
 import { filterCards } from '../domain/filter'
-import { isDue } from '../domain/leitner'
 import { useAppStore } from '../state/storeContext'
 import type { DueFilter } from '../types'
-import { formatNumber, formatRelative } from '../utils/format'
+import { formatNumber } from '../utils/format'
 
 const FILTERS: Array<{ value: DueFilter; label: string }> = [
   { value: 'all', label: 'همه' },
@@ -94,12 +93,7 @@ export default function AllCardsPage() {
                 <p className="card-row__question">{card.question}</p>
                 <p className="card-row__answer">{card.answer}</p>
               </div>
-              <div className="card-row__meta">
-                <BoxBadge box={card.box} />
-                <span className={isDue(card, now) ? 'text-accent' : 'muted'}>
-                  {isDue(card, now) ? 'آماده مرور' : `مرور ${formatRelative(card.nextReviewAt, now)}`}
-                </span>
-              </div>
+              <ReviewState card={card} now={now} />
               <Link to={`/decks/${card.deckId}`} className="card-row__deck">
                 {deckNames.get(card.deckId) ?? '—'}
               </Link>

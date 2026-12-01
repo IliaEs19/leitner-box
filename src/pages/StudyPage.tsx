@@ -36,7 +36,9 @@ export default function StudyPage() {
 
 function StudyLauncher() {
   const { data, now } = useAppStore()
-  const decks = data.decks.filter((deck) => getDeckStats(data.cards, deck.id, now).due > 0)
+  const decks = data.decks
+    .map((deck) => ({ deck, due: getDeckStats(data.cards, deck.id, now).due }))
+    .filter((item) => item.due > 0)
 
   return (
     <div className="page">
@@ -54,11 +56,11 @@ function StudyLauncher() {
         </EmptyState>
       ) : (
         <ul className="card-list">
-          {decks.map((deck) => (
+          {decks.map(({ deck, due }) => (
             <li key={deck.id} className="launcher-row">
               <div>
                 <h2 className="launcher-row__title">{deck.name}</h2>
-                <p className="muted">{formatNumber(getDeckStats(data.cards, deck.id, now).due)} کارت آماده مرور</p>
+                <p className="muted">{formatNumber(due)} کارت آماده مرور</p>
               </div>
               <StartStudy deckId={deck.id} />
             </li>

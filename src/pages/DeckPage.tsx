@@ -1,20 +1,20 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { BoxBadge } from '../components/BoxBadge'
 import { CardForm } from '../components/CardForm'
 import { ClozeForm } from '../components/ClozeForm'
 import { ClozeText } from '../components/ClozeText'
+import { DeckNotFound } from '../components/DeckNotFound'
 import { ConfirmDialog } from '../components/Dialog'
 import { EmptyState } from '../components/EmptyState'
 import { Notice } from '../components/Notice'
+import { ReviewState } from '../components/ReviewState'
 import { StartStudy } from '../components/StartStudy'
 import { planClozeSave } from '../domain/cloze'
 import { getDeckStats } from '../domain/decks'
 import { createId } from '../domain/id'
-import { isDue } from '../domain/leitner'
 import { useAppStore } from '../state/storeContext'
 import type { BasicCard, ClozeCard, Flashcard } from '../types'
-import { formatNumber, formatRelative } from '../utils/format'
+import { formatNumber } from '../utils/format'
 
 type NewCardKind = 'basic' | 'cloze'
 const CARD_KINDS: NewCardKind[] = ['basic', 'cloze']
@@ -52,20 +52,7 @@ export default function DeckPage() {
   const [clozeMessage, setClozeMessage] = useState<string | null>(null)
 
   const deck = data.decks.find((item) => item.id === deckId)
-  if (!deck) {
-    return (
-      <EmptyState
-        title="این مجموعه پیدا نشد"
-        action={
-          <Link to="/" className="button button--primary">
-            بازگشت به مجموعه‌ها
-          </Link>
-        }
-      >
-        ممکن است حذف شده باشد.
-      </EmptyState>
-    )
-  }
+  if (!deck) return <DeckNotFound />
 
   const deckCards = data.cards.filter((card) => card.deckId === deck.id)
   const { basic, notes } = groupNotes(deckCards)
@@ -255,12 +242,3 @@ export default function DeckPage() {
   )
 }
 
-function ReviewState({ card, now }: { card: Flashcard; now: number }) {
-  const due = isDue(card, now)
-  return (
-    <div className="card-row__meta">
-      <BoxBadge box={card.box} />
-      <span className={due ? 'text-accent' : 'muted'}>{due ? 'آماده مرور' : `مرور ${formatRelative(card.nextReviewAt, now)}`}</span>
-    </div>
-  )
-}
