@@ -7,7 +7,7 @@
   - `pnpm dev` — اجرای محیط توسعه
   - `pnpm typecheck` — بررسی دقیق تایپ‌ها (`tsc --noEmit`)
   - `pnpm test` — اجرای تست‌های منطق (Vitest)
-  - `pnpm lint` — بررسی قواعد کد (ESLint)
+  - `pnpm lint` — بررسی قواعد کد (oxlint، لینتر پیش‌فرض قالب Vite)
   - `pnpm build` — بیلد نهایی بدون خطا
 
 ## ۲. ساختار پوشه‌ها
