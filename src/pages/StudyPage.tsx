@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ConfirmDialog } from '../components/Dialog'
 import { EmptyState } from '../components/EmptyState'
@@ -6,7 +6,14 @@ import { SessionSummaryView } from '../components/SessionSummaryView'
 import { StartStudy } from '../components/StartStudy'
 import { StudyCard } from '../components/StudyCard'
 import { getDeckStats } from '../domain/decks'
-import { answerCurrent, currentCardId, isSessionComplete, summarizeSession } from '../domain/session'
+import { emptyHistory, record, redo, undo, type History } from '../domain/history'
+import {
+  answerCurrent,
+  currentCardId,
+  isSessionComplete,
+  summarizeSession,
+  type ReviewOutcome,
+} from '../domain/session'
 import { useAppStore } from '../state/storeContext'
 import type { ReviewResult, SessionSummary, StudySession } from '../types'
 import { formatNumber } from '../utils/format'
@@ -70,6 +77,8 @@ interface ActiveSessionProps {
 function ActiveSession({ session, onFinished }: ActiveSessionProps) {
   const { data, dispatch } = useAppStore()
   const [confirmEnd, setConfirmEnd] = useState(false)
+  // Undo/redo lives only in this component: a reload or the end of the session clears it.
+  const [history, setHistory] = useState<History<ReviewOutcome>>(emptyHistory)
 
   const deck = data.decks.find((item) => item.id === session.deckId)
   const cardId = currentCardId(session)
@@ -93,8 +102,46 @@ function ActiveSession({ session, onFinished }: ActiveSessionProps) {
     })
     if (!outcome) return
     if (isSessionComplete(outcome.session)) finish(outcome.session)
+    else if (!timed) setHistory(record(history, { before: { card, session }, after: outcome }))
     dispatch({ type: 'session/commit', outcome, expectedAnswered: answered })
   }
+
+  function handleUndo() {
+    const step = undo(history)
+    if (timed || !step) return
+    setHistory(step.history)
+    dispatch({ type: 'session/commit', outcome: step.restore, expectedAnswered: answered })
+  }
+
+  function handleRedo() {
+    const step = redo(history)
+    if (timed || !step) return
+    setHistory(step.history)
+    if (isSessionComplete(step.restore.session)) finish(step.restore.session)
+    dispatch({ type: 'session/commit', outcome: step.restore, expectedAnswered: answered })
+  }
+
+  const shortcutsRef = useRef({ handleUndo, handleRedo })
+  useEffect(() => {
+    shortcutsRef.current = { handleUndo, handleRedo }
+  })
+
+  useEffect(() => {
+    if (timed) return
+    function onKeyDown(event: KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey) || event.repeat) return
+      const key = event.key.toLowerCase()
+      if (key === 'z' && !event.shiftKey) {
+        event.preventDefault()
+        shortcutsRef.current.handleUndo()
+      } else if (key === 'y' || (key === 'z' && event.shiftKey)) {
+        event.preventDefault()
+        shortcutsRef.current.handleRedo()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [timed])
 
   function endEarly() {
     setConfirmEnd(false)
@@ -154,6 +201,28 @@ function ActiveSession({ session, onFinished }: ActiveSessionProps) {
       )}
 
       <div className="study__footer">
+        {!timed && (
+          <>
+            <button
+              type="button"
+              className="button button--ghost"
+              disabled={history.past.length === 0}
+              onClick={handleUndo}
+              title="Ctrl+Z"
+            >
+              ↶ بازگرداندن پاسخ
+            </button>
+            <button
+              type="button"
+              className="button button--ghost"
+              disabled={history.future.length === 0}
+              onClick={handleRedo}
+              title="Ctrl+Y"
+            >
+              اعمال دوباره ↷
+            </button>
+          </>
+        )}
         <button type="button" className="button button--ghost" onClick={() => setConfirmEnd(true)}>
           پایان جلسه
         </button>
