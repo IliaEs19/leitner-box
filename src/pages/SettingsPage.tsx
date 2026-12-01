@@ -1,3 +1,4 @@
+import { DataTransferPanel } from '../components/DataTransferPanel'
 import { useAppStore } from '../state/storeContext'
 
 export default function SettingsPage() {
@@ -22,6 +23,8 @@ export default function SettingsPage() {
           مرورِ ثبت‌شده کارت‌ها را عوض نمی‌کند.
         </p>
       </section>
+
+      <DataTransferPanel />
     </div>
   )
 }

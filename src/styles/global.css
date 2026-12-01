@@ -621,3 +621,9 @@ a {
     flex: 1;
   }
 }
+
+/* The file input is visually hidden; show its focus on the label that acts as its button. */
+label.button:has(+ input:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}

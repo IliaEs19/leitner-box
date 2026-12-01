@@ -1,4 +1,4 @@
-import type { AppData, Settings, StudyMode } from '../types'
+import type { AppData, Deck, Flashcard, Settings, StudyMode } from '../types'
 import {
   addBasicCard,
   addDeck,
@@ -8,6 +8,7 @@ import {
   updateBasicCard,
 } from './decks'
 import { commitReview, createSession, type ReviewOutcome } from './session'
+import { applyImport } from './transfer'
 
 /**
  * Every change to app data goes through this reducer. Ids and the current time
@@ -26,6 +27,8 @@ export type AppAction =
   /** Saves an answer, or an undo/redo snapshot, if the session has not moved on meanwhile. */
   | { type: 'session/commit'; outcome: ReviewOutcome; expectedAnswered: number }
   | { type: 'session/end' }
+  /** Appends decks and cards prepared by planImportMerge. */
+  | { type: 'data/import'; decks: Deck[]; cards: Flashcard[] }
 
 export function appReducer(state: AppData, action: AppAction): AppData {
   switch (action.type) {
@@ -51,5 +54,7 @@ export function appReducer(state: AppData, action: AppAction): AppData {
       return commitReview(state, action.outcome, action.expectedAnswered)
     case 'session/end':
       return state.session ? { ...state, session: null } : state
+    case 'data/import':
+      return applyImport(state, action.decks, action.cards)
   }
 }
