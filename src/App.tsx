@@ -1,5 +1,28 @@
+import { lazy } from 'react'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { Layout } from './components/Layout'
+import { AppStoreProvider } from './state/AppStoreProvider'
+
+const DecksPage = lazy(() => import('./pages/DecksPage'))
+const DeckPage = lazy(() => import('./pages/DeckPage'))
+const SettingsPage = lazy(() => import('./pages/SettingsPage'))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
+
 function App() {
-  return <h1>جعبه لایتنر</h1>
+  return (
+    <AppStoreProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<DecksPage />} />
+            <Route path="decks/:deckId" element={<DeckPage />} />
+            <Route path="settings" element={<SettingsPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AppStoreProvider>
+  )
 }
 
 export default App

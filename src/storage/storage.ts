@@ -13,7 +13,7 @@ export const STORAGE_KEYS = {
   cards: 'leitner.cards',
   settings: 'leitner.settings',
   session: 'leitner.session',
-} as const
+}
 
 export type StorageIssue =
   | 'decks-invalid'
@@ -22,6 +22,7 @@ export type StorageIssue =
   | 'cards-dropped'
   | 'settings-invalid'
   | 'session-invalid'
+  | 'storage-unavailable'
 
 export interface LoadResult {
   data: AppData

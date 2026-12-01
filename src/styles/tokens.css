@@ -1,0 +1,49 @@
+/* Design tokens: a small palette and fixed scales for spacing and type. */
+:root {
+  /* Palette */
+  --color-bg: #f6f4ef;
+  --color-surface: #ffffff;
+  --color-surface-muted: #efece4;
+  --color-ink: #1e2a26;
+  --color-ink-muted: #5b6862;
+  --color-border: #d9d4c7;
+  --color-primary: #2f5d50;
+  --color-primary-strong: #24483e;
+  --color-primary-soft: #dfeae5;
+  --color-accent: #b7791f;
+  --color-accent-soft: #fbf0d9;
+  --color-success: #2e7d4f;
+  --color-success-soft: #e0f1e6;
+  --color-danger: #b3412f;
+  --color-danger-soft: #f8e3df;
+  --color-focus: #3b82f6;
+
+  /* Spacing scale (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Type scale */
+  --font-family: system-ui, 'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 2rem;
+  --line-height: 1.7;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgb(30 42 38 / 0.08);
+  --shadow-md: 0 6px 20px rgb(30 42 38 / 0.1);
+
+  --content-width: 64rem;
+  --duration-fast: 150ms;
+  --duration-flip: 350ms;
+}
