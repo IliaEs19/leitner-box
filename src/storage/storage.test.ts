@@ -64,14 +64,26 @@ describe('loadAppData', () => {
     expect(loadAppData(storage, NOW).data.cards[0]?.box).toBe(1)
   })
 
-  it('drops cards with empty text or an unknown deck', () => {
+  it('drops cards with empty text or that are not objects', () => {
     const storage = fakeStorage({
       [STORAGE_KEYS.decks]: JSON.stringify([deck]),
-      [STORAGE_KEYS.cards]: JSON.stringify([{ ...card, question: '  ' }, { ...card, id: 'c2', deckId: 'nope' }, 42]),
+      [STORAGE_KEYS.cards]: JSON.stringify([{ ...card, question: '  ' }, 42]),
     })
     const { data, issues } = loadAppData(storage, NOW)
     expect(data.cards).toEqual([])
     expect(issues).toContain('cards-dropped')
+  })
+
+  it('keeps valid cards whose deck is missing in a recovery deck', () => {
+    const storage = fakeStorage({
+      [STORAGE_KEYS.decks]: '[{"id": "d1", "na',
+      [STORAGE_KEYS.cards]: JSON.stringify([card]),
+    })
+    const { data, issues } = loadAppData(storage, NOW)
+    expect(data.decks).toHaveLength(1)
+    expect(data.decks[0]?.name).toBe('کارت‌های بازیابی‌شده')
+    expect(data.cards[0]).toMatchObject({ id: 'c1', deckId: data.decks[0]?.id, box: 2 })
+    expect(issues).toEqual(expect.arrayContaining(['decks-invalid', 'cards-recovered']))
   })
 
   it('ignores a session that points to a missing deck', () => {

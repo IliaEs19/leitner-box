@@ -20,6 +20,7 @@ export type StorageIssue =
   | 'cards-invalid'
   | 'cards-repaired'
   | 'cards-dropped'
+  | 'cards-recovered'
   | 'settings-invalid'
   | 'session-invalid'
   | 'storage-unavailable'
@@ -67,15 +68,28 @@ export function loadAppData(storage: ReadableStorage, now: number): LoadResult {
   if (rawCards !== null && !Array.isArray(cardsValue)) issues.push('cards-invalid')
   if (Array.isArray(cardsValue)) {
     const seen = new Set<string>()
+    let recoveryDeck: Deck | null = null
     for (const item of cardsValue) {
       const parsed = parseCard(item, 'repair', now)
-      if (!parsed || seen.has(parsed.card.id) || !deckIds.has(parsed.card.deckId)) {
+      if (!parsed || seen.has(parsed.card.id)) {
         issues.push('cards-dropped')
         continue
       }
+      let card = parsed.card
+      if (!deckIds.has(card.deckId)) {
+        // The deck list is damaged but the card itself is fine: keep it in a recovery deck
+        // instead of silently losing it on the next save.
+        recoveryDeck ??= createRecoveryDeck(decks, now)
+        card = { ...card, deckId: recoveryDeck.id }
+        issues.push('cards-recovered')
+      }
       if (parsed.repaired) issues.push('cards-repaired')
-      seen.add(parsed.card.id)
-      cards.push(parsed.card)
+      seen.add(card.id)
+      cards.push(card)
+    }
+    if (recoveryDeck) {
+      decks.push(recoveryDeck)
+      deckIds.add(recoveryDeck.id)
     }
   }
   const cardIds = new Set(cards.map((card) => card.id))
@@ -93,6 +107,13 @@ export function loadAppData(storage: ReadableStorage, now: number): LoadResult {
   if (rawSession !== null && sessionValue !== null && session === null) issues.push('session-invalid')
 
   return { data: { decks, cards, settings, session }, issues: [...new Set(issues)] }
+}
+
+function createRecoveryDeck(decks: Deck[], now: number): Deck {
+  const taken = new Set(decks.map((deck) => deck.name))
+  let name = 'کارت‌های بازیابی‌شده'
+  for (let n = 2; taken.has(name); n += 1) name = `کارت‌های بازیابی‌شده ${n}`
+  return { id: `recovered-${now}`, name, createdAt: now }
 }
 
 /** Writes all app data. Returns false when the browser refuses (quota, private mode). */
