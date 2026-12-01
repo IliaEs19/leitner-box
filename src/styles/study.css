@@ -292,3 +292,67 @@
     opacity: 0.4;
   }
 }
+
+/* ---------- Written quiz ---------- */
+
+.quiz-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.quiz-form .input {
+  flex: 1 1 12rem;
+  width: auto;
+  font-size: var(--font-size-lg);
+  text-align: center;
+}
+
+.quiz-feedback {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+}
+
+.quiz-feedback--correct {
+  background: var(--color-success-soft);
+}
+
+.quiz-feedback--wrong {
+  background: var(--color-danger-soft);
+}
+
+.quiz-feedback__title {
+  font-weight: 700;
+  font-size: var(--font-size-lg);
+}
+
+.quiz-feedback--correct .quiz-feedback__title {
+  color: var(--color-success);
+}
+
+.quiz-feedback--wrong .quiz-feedback__title {
+  color: var(--color-danger);
+}
+
+.mistake-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.mistake {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-inline-start: 4px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+}
+
+.mistake__question {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

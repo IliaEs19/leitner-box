@@ -96,7 +96,14 @@ export default function DeckPage() {
             {formatNumber(stats.total)} کارت، {formatNumber(stats.due)} کارت آماده مرور
           </p>
         </div>
-        <StartStudy deckId={deck.id} />
+        <div className="page__heading-actions">
+          <StartStudy deckId={deck.id} />
+          {stats.total > 0 && (
+            <Link to={`/quiz/${deck.id}`} className="button button--ghost">
+              آزمون نوشتاری
+            </Link>
+          )}
+        </div>
       </div>
 
       <section className="panel">
