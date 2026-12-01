@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
+import { TIMED_CARD_MS, TIMER_WARNING_MS } from '../domain/session'
+import { useCountdown } from '../hooks/useCountdown'
 import type { Flashcard, ReviewResult } from '../types'
+import { formatNumber } from '../utils/format'
 
 interface StudyCardProps {
   card: Flashcard
-  onAnswer: (result: ReviewResult) => void
+  /** Timed mode: 15 seconds from showing the question until an answer is recorded. */
+  timed: boolean
+  onAnswer: (result: ReviewResult, timedOut: boolean) => void
 }
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -15,7 +20,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
  * buttons. The parent gives each card its own `key`, so this state starts
  * fresh for every card.
  */
-export function StudyCard({ card, onAnswer }: StudyCardProps) {
+export function StudyCard({ card, timed, onAnswer }: StudyCardProps) {
   const [revealed, setRevealed] = useState(false)
   const [answered, setAnswered] = useState(false)
   // A ref, not state: two clicks in the same frame both see the old state value.
@@ -23,12 +28,16 @@ export function StudyCard({ card, onAnswer }: StudyCardProps) {
   const revealButtonRef = useRef<HTMLButtonElement>(null)
   const knewButtonRef = useRef<HTMLButtonElement>(null)
 
-  function submit(result: ReviewResult) {
+  function submit(result: ReviewResult, timedOut = false) {
     if (answeredRef.current) return
     answeredRef.current = true
     setAnswered(true)
-    onAnswer(result)
+    onAnswer(result, timedOut)
   }
+
+  // Set once on mount; after a reload the card mounts again and gets a full 15 seconds.
+  const [deadline] = useState(() => (timed ? Date.now() + TIMED_CARD_MS : null))
+  const remaining = useCountdown(answered ? null : deadline, () => submit('wrong', true))
 
   useEffect(() => {
     if (revealed) knewButtonRef.current?.focus()
@@ -57,14 +66,16 @@ export function StudyCard({ card, onAnswer }: StudyCardProps) {
   }, [revealed])
 
   return (
-    <article className={revealed ? 'study-card study-card--revealed' : 'study-card'} aria-live="polite">
+    <article className={revealed ? 'study-card study-card--revealed' : 'study-card'}>
+      {remaining !== null && <Timer remaining={remaining} />}
+
       <div className="study-card__face">
         <p className="study-card__label">سوال</p>
         <p className="study-card__text">{card.question}</p>
       </div>
 
       {revealed && (
-        <div className="study-card__face study-card__face--answer">
+        <div className="study-card__face study-card__face--answer" aria-live="polite">
           <p className="study-card__label">پاسخ</p>
           <p className="study-card__text">{card.answer}</p>
         </div>
@@ -96,5 +107,18 @@ export function StudyCard({ card, onAnswer }: StudyCardProps) {
         میان‌بر: فاصله برای نمایش پاسخ، ۱ برای «بلد بودم» و ۲ برای «بلد نبودم»
       </p>
     </article>
+  )
+}
+
+function Timer({ remaining }: { remaining: number }) {
+  const seconds = Math.ceil(remaining / 1000)
+  const warning = remaining <= TIMER_WARNING_MS
+  return (
+    <div className={warning ? 'timer timer--warning' : 'timer'} role="timer" aria-label="زمان باقی‌مانده">
+      <div className="timer__track">
+        <span style={{ inlineSize: `${(remaining / TIMED_CARD_MS) * 100}%` }} />
+      </div>
+      <span className="timer__seconds">{formatNumber(seconds)} ثانیه</span>
+    </div>
   )
 }

@@ -76,16 +76,20 @@ function ActiveSession({ session, onFinished }: ActiveSessionProps) {
   const card = data.cards.find((item) => item.id === cardId)
   const answered = session.answers.length
   const correct = session.answers.filter((answer) => answer.result === 'correct').length
+  const timedOutCount = session.answers.filter((answer) => answer.timedOut).length
+  const lastAnswer = session.answers.at(-1)
+  const timed = session.mode === 'timed'
 
   function finish(finalSession: StudySession) {
     onFinished(summarizeSession(finalSession, Date.now()))
   }
 
-  function handleAnswer(result: ReviewResult) {
+  function handleAnswer(result: ReviewResult, timedOut: boolean) {
     if (!card) return
     const outcome = answerCurrent(session, card, result, {
       now: Date.now(),
       testMode: data.settings.testMode,
+      timedOut,
     })
     if (!outcome) return
     if (isSessionComplete(outcome.session)) finish(outcome.session)
@@ -104,7 +108,8 @@ function ActiveSession({ session, onFinished }: ActiveSessionProps) {
         <div>
           <p className="study__deck">{deck?.name ?? 'مجموعه'}</p>
           <p className="muted">
-            کارت {formatNumber(Math.min(answered + 1, session.queue.length))} از {formatNumber(session.queue.length)}
+            {timed ? 'زمان‌دار · ' : ''}کارت {formatNumber(Math.min(answered + 1, session.queue.length))} از{' '}
+            {formatNumber(session.queue.length)}
           </p>
         </div>
         <dl className="study__counts">
@@ -116,6 +121,12 @@ function ActiveSession({ session, onFinished }: ActiveSessionProps) {
             <dt>غلط</dt>
             <dd>{formatNumber(answered - correct)}</dd>
           </div>
+          {timed && (
+            <div className="study__count study__count--accent">
+              <dt>اتمام زمان</dt>
+              <dd>{formatNumber(timedOutCount)}</dd>
+            </div>
+          )}
         </dl>
       </header>
 
@@ -130,8 +141,14 @@ function ActiveSession({ session, onFinished }: ActiveSessionProps) {
         <span style={{ inlineSize: `${(answered / session.queue.length) * 100}%` }} />
       </div>
 
+      {timed && lastAnswer?.timedOut && (
+        <p className="study__notice" role="status">
+          زمان کارت قبلی تمام شد و «بلد نبودم» برایش ثبت شد.
+        </p>
+      )}
+
       {card ? (
-        <StudyCard key={`${answered}-${card.id}`} card={card} onAnswer={handleAnswer} />
+        <StudyCard key={`${answered}-${card.id}`} card={card} timed={timed} onAnswer={handleAnswer} />
       ) : (
         <EmptyState title="کارت فعلی پیدا نشد">ممکن است حذف شده باشد. جلسه را تمام کنید.</EmptyState>
       )}

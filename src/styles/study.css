@@ -226,3 +226,69 @@
     min-width: 0;
   }
 }
+
+/* ---------- Timed mode ---------- */
+
+.study__count--accent {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.study__notice {
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-accent);
+}
+
+.timer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.timer__track {
+  flex: 1;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+  overflow: hidden;
+}
+
+.timer__track span {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+  transition: inline-size 200ms linear;
+}
+
+.timer__seconds {
+  min-width: 4.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Last five seconds: color change always, pulse only when motion is allowed. */
+.timer--warning .timer__track span {
+  background: var(--color-danger);
+}
+
+.timer--warning .timer__seconds {
+  color: var(--color-danger);
+}
+
+.study-card:has(.timer--warning) {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px var(--color-danger-soft), var(--shadow-md);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .timer--warning .timer__seconds {
+    animation: pulse 1s ease-in-out infinite;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
