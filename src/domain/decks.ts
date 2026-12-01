@@ -103,7 +103,10 @@ export function updateBasicCard(data: AppData, id: string, question: string, ans
   }
 }
 
-/** Removes cards and takes them out of the unanswered part of the session queue. */
+/**
+ * Removes cards and takes them out of the unanswered part of the session queue.
+ * If nothing is left to answer, the session is closed.
+ */
 export function deleteCards(data: AppData, ids: ReadonlySet<string>): AppData {
   if (ids.size === 0) return data
   const session = data.session
@@ -111,7 +114,7 @@ export function deleteCards(data: AppData, ids: ReadonlySet<string>): AppData {
   if (session) {
     const answered = session.queue.slice(0, session.answers.length)
     const remaining = session.queue.slice(session.answers.length).filter((cardId) => !ids.has(cardId))
-    nextSession = { ...session, queue: [...answered, ...remaining] }
+    nextSession = remaining.length === 0 ? null : { ...session, queue: [...answered, ...remaining] }
   }
   return {
     ...data,

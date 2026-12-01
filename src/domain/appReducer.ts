@@ -1,4 +1,4 @@
-import type { AppData, Settings } from '../types'
+import type { AppData, Settings, StudyMode } from '../types'
 import {
   addBasicCard,
   addDeck,
@@ -7,6 +7,7 @@ import {
   renameDeck,
   updateBasicCard,
 } from './decks'
+import { commitReview, createSession, type ReviewOutcome } from './session'
 
 /**
  * Every change to app data goes through this reducer. Ids and the current time
@@ -20,6 +21,11 @@ export type AppAction =
   | { type: 'card/update'; id: string; question: string; answer: string }
   | { type: 'card/delete'; ids: string[] }
   | { type: 'settings/update'; settings: Partial<Settings> }
+  /** Starts a session, replacing any unfinished one (the UI asks first). */
+  | { type: 'session/start'; id: string; deckId: string; mode: StudyMode; now: number }
+  /** Saves an answer, or an undo/redo snapshot, if the session has not moved on meanwhile. */
+  | { type: 'session/commit'; outcome: ReviewOutcome; expectedAnswered: number }
+  | { type: 'session/end' }
 
 export function appReducer(state: AppData, action: AppAction): AppData {
   switch (action.type) {
@@ -37,5 +43,13 @@ export function appReducer(state: AppData, action: AppAction): AppData {
       return deleteCards(state, new Set(action.ids))
     case 'settings/update':
       return { ...state, settings: { ...state.settings, ...action.settings } }
+    case 'session/start': {
+      const session = createSession(state.cards, action.deckId, action.mode, action.id, action.now)
+      return session ? { ...state, session } : state
+    }
+    case 'session/commit':
+      return commitReview(state, action.outcome, action.expectedAnswered)
+    case 'session/end':
+      return state.session ? { ...state, session: null } : state
   }
 }

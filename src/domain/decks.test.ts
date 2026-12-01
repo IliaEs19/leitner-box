@@ -98,13 +98,14 @@ describe('deleting', () => {
         id: 's',
         deckId: 'd1',
         mode: 'normal',
-        queue: ['c1', 'c2'],
+        queue: ['c1', 'c2', 'c3'],
         answers: [{ cardId: 'c1', result: 'correct', timedOut: false, fromBox: 1, toBox: 2 }],
         startedAt: 0,
       },
     }
     const result = deleteCards(data, new Set(['c1', 'c2']))
-    expect(result.session?.queue).toEqual(['c1'])
+    expect(result.session?.queue).toEqual(['c1', 'c3'])
     expect(result.cards.map((c) => c.id)).toEqual(['c3'])
+    expect(deleteCards(result, new Set(['c3'])).session).toBeNull()
   })
 })

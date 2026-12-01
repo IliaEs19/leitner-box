@@ -1,0 +1,155 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ConfirmDialog } from '../components/Dialog'
+import { EmptyState } from '../components/EmptyState'
+import { SessionSummaryView } from '../components/SessionSummaryView'
+import { StartStudy } from '../components/StartStudy'
+import { StudyCard } from '../components/StudyCard'
+import { getDeckStats } from '../domain/decks'
+import { answerCurrent, currentCardId, isSessionComplete, summarizeSession } from '../domain/session'
+import { useAppStore } from '../state/storeContext'
+import type { ReviewResult, SessionSummary, StudySession } from '../types'
+import { formatNumber } from '../utils/format'
+import '../styles/study.css'
+
+export default function StudyPage() {
+  const { data } = useAppStore()
+  // The summary lives here because the stored session is cleared when it ends.
+  const [summary, setSummary] = useState<SessionSummary | null>(null)
+
+  if (data.session) {
+    return <ActiveSession key={data.session.id} session={data.session} onFinished={setSummary} />
+  }
+  if (summary) {
+    const deckName = data.decks.find((deck) => deck.id === summary.deckId)?.name
+    return <SessionSummaryView summary={summary} deckName={deckName} onClose={() => setSummary(null)} />
+  }
+  return <StudyLauncher />
+}
+
+function StudyLauncher() {
+  const { data, now } = useAppStore()
+  const decks = data.decks.filter((deck) => getDeckStats(data.cards, deck.id, now).due > 0)
+
+  return (
+    <div className="page">
+      <h1 className="page__title">جلسه مطالعه</h1>
+      {decks.length === 0 ? (
+        <EmptyState
+          title="الان کارتی برای مرور نیست"
+          action={
+            <Link to="/" className="button button--primary">
+              رفتن به مجموعه‌ها
+            </Link>
+          }
+        >
+          وقتی زمان مرور کارت‌ها برسد، مجموعه‌هایشان اینجا نمایش داده می‌شوند.
+        </EmptyState>
+      ) : (
+        <ul className="card-list">
+          {decks.map((deck) => (
+            <li key={deck.id} className="launcher-row">
+              <div>
+                <h2 className="launcher-row__title">{deck.name}</h2>
+                <p className="muted">{formatNumber(getDeckStats(data.cards, deck.id, now).due)} کارت آماده مرور</p>
+              </div>
+              <StartStudy deckId={deck.id} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+interface ActiveSessionProps {
+  session: StudySession
+  onFinished: (summary: SessionSummary) => void
+}
+
+function ActiveSession({ session, onFinished }: ActiveSessionProps) {
+  const { data, dispatch } = useAppStore()
+  const [confirmEnd, setConfirmEnd] = useState(false)
+
+  const deck = data.decks.find((item) => item.id === session.deckId)
+  const cardId = currentCardId(session)
+  const card = data.cards.find((item) => item.id === cardId)
+  const answered = session.answers.length
+  const correct = session.answers.filter((answer) => answer.result === 'correct').length
+
+  function finish(finalSession: StudySession) {
+    onFinished(summarizeSession(finalSession, Date.now()))
+  }
+
+  function handleAnswer(result: ReviewResult) {
+    if (!card) return
+    const outcome = answerCurrent(session, card, result, {
+      now: Date.now(),
+      testMode: data.settings.testMode,
+    })
+    if (!outcome) return
+    if (isSessionComplete(outcome.session)) finish(outcome.session)
+    dispatch({ type: 'session/commit', outcome, expectedAnswered: answered })
+  }
+
+  function endEarly() {
+    setConfirmEnd(false)
+    finish(session)
+    dispatch({ type: 'session/end' })
+  }
+
+  return (
+    <div className="study">
+      <header className="study__bar">
+        <div>
+          <p className="study__deck">{deck?.name ?? 'مجموعه'}</p>
+          <p className="muted">
+            کارت {formatNumber(Math.min(answered + 1, session.queue.length))} از {formatNumber(session.queue.length)}
+          </p>
+        </div>
+        <dl className="study__counts">
+          <div className="study__count study__count--success">
+            <dt>درست</dt>
+            <dd>{formatNumber(correct)}</dd>
+          </div>
+          <div className="study__count study__count--danger">
+            <dt>غلط</dt>
+            <dd>{formatNumber(answered - correct)}</dd>
+          </div>
+        </dl>
+      </header>
+
+      <div
+        className="study__progress"
+        role="progressbar"
+        aria-label="پیشرفت جلسه"
+        aria-valuemin={0}
+        aria-valuemax={session.queue.length}
+        aria-valuenow={answered}
+      >
+        <span style={{ inlineSize: `${(answered / session.queue.length) * 100}%` }} />
+      </div>
+
+      {card ? (
+        <StudyCard key={`${answered}-${card.id}`} card={card} onAnswer={handleAnswer} />
+      ) : (
+        <EmptyState title="کارت فعلی پیدا نشد">ممکن است حذف شده باشد. جلسه را تمام کنید.</EmptyState>
+      )}
+
+      <div className="study__footer">
+        <button type="button" className="button button--ghost" onClick={() => setConfirmEnd(true)}>
+          پایان جلسه
+        </button>
+      </div>
+
+      <ConfirmDialog
+        open={confirmEnd}
+        title="پایان زودهنگام جلسه"
+        confirmLabel="پایان جلسه"
+        message={<p>پاسخ‌های ثبت‌شده می‌مانند و کارت‌های پاسخ‌داده‌نشده بدون تغییر باقی می‌مانند.</p>}
+        onConfirm={endEarly}
+        onCancel={() => setConfirmEnd(false)}
+      />
+    </div>
+  )
+}

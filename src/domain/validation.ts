@@ -163,5 +163,7 @@ export function parseSession(
 
   const answeredIds = queueIds.slice(0, parsedAnswers.length)
   const remaining = queueIds.slice(parsedAnswers.length).filter((cardId) => cardIds.has(cardId))
+  // Nothing left to answer: there is no unfinished session to resume.
+  if (remaining.length === 0) return null
   return { id, deckId, mode, queue: [...answeredIds, ...remaining], answers: parsedAnswers, startedAt }
 }

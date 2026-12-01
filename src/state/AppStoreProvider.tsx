@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useReducer, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { appReducer } from '../domain/appReducer'
+import { useCallback, useEffect, useMemo, useReducer, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { appReducer, type AppAction } from '../domain/appReducer'
+import { useNow } from '../hooks/useNow'
 import { getSaveFailed, setSaveFailed, subscribeSaveStatus } from '../storage/saveStatus'
 import { emptyAppData, loadAppData, saveAppData, type LoadResult } from '../storage/storage'
 import { AppStoreContext, type AppStore } from './storeContext'
@@ -23,7 +24,8 @@ function persist(data: LoadResult['data']): boolean {
 
 export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [initial] = useState(readInitialData)
-  const [data, dispatch] = useReducer(appReducer, initial.data)
+  const [data, baseDispatch] = useReducer(appReducer, initial.data)
+  const { now, refresh } = useNow()
   const [storageIssues, setStorageIssues] = useState(initial.issues)
   const saveFailed = useSyncExternalStore(subscribeSaveStatus, getSaveFailed)
 
@@ -32,15 +34,24 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     setSaveFailed(!persist(data))
   }, [data])
 
+  const dispatch = useCallback(
+    (action: AppAction) => {
+      baseDispatch(action)
+      refresh()
+    },
+    [refresh],
+  )
+
   const store = useMemo<AppStore>(
     () => ({
       data,
+      now,
       dispatch,
       storageIssues,
       dismissStorageIssues: () => setStorageIssues([]),
       saveFailed,
     }),
-    [data, storageIssues, saveFailed],
+    [data, now, dispatch, storageIssues, saveFailed],
   )
 
   return <AppStoreContext.Provider value={store}>{children}</AppStoreContext.Provider>

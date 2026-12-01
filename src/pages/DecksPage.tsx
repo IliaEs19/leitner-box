@@ -5,14 +5,12 @@ import { DeckForm } from '../components/DeckForm'
 import { EmptyState } from '../components/EmptyState'
 import { getDeckStats } from '../domain/decks'
 import { createId } from '../domain/id'
-import { useNow } from '../hooks/useNow'
 import { useAppStore } from '../state/storeContext'
 import type { Deck } from '../types'
 import { formatNumber } from '../utils/format'
 
 export default function DecksPage() {
-  const { data, dispatch } = useAppStore()
-  const now = useNow()
+  const { data, now, dispatch } = useAppStore()
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [deckToDelete, setDeckToDelete] = useState<Deck | null>(null)
 

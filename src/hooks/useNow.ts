@@ -1,24 +1,25 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 /**
- * Current time that refreshes on an interval and when the tab becomes visible
- * again, so "due" counts update without a reload (minutes matter in test mode).
+ * Current time that refreshes on an interval, when the tab becomes visible
+ * again, and whenever `refresh` is called (the store calls it after every
+ * change, so a card created "now" is immediately due on screen).
  */
-export function useNow(intervalMs = 15_000): number {
+export function useNow(intervalMs = 15_000): { now: number; refresh: () => void } {
   const [now, setNow] = useState(() => Date.now())
+  const refresh = useCallback(() => setNow(Date.now()), [])
 
   useEffect(() => {
-    const tick = () => setNow(Date.now())
-    const timer = window.setInterval(tick, intervalMs)
+    const timer = window.setInterval(refresh, intervalMs)
     const onVisibility = () => {
-      if (document.visibilityState === 'visible') tick()
+      if (document.visibilityState === 'visible') refresh()
     }
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       window.clearInterval(timer)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [intervalMs])
+  }, [intervalMs, refresh])
 
-  return now
+  return { now, refresh }
 }

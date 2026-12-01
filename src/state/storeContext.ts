@@ -5,6 +5,8 @@ import type { AppData } from '../types'
 
 export interface AppStore {
   data: AppData
+  /** Shared clock for "is this card due"; refreshed on an interval and after every dispatch. */
+  now: number
   dispatch: Dispatch<AppAction>
   /** Problems found while reading LocalStorage on startup. */
   storageIssues: StorageIssue[]

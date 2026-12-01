@@ -5,6 +5,7 @@ import { AppStoreProvider } from './state/AppStoreProvider'
 
 const DecksPage = lazy(() => import('./pages/DecksPage'))
 const DeckPage = lazy(() => import('./pages/DeckPage'))
+const StudyPage = lazy(() => import('./pages/StudyPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
@@ -16,6 +17,7 @@ function App() {
           <Route element={<Layout />}>
             <Route index element={<DecksPage />} />
             <Route path="decks/:deckId" element={<DeckPage />} />
+            <Route path="study" element={<StudyPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>

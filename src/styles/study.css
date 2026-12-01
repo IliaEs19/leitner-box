@@ -1,0 +1,228 @@
+/* Study session: the card is the only thing that should draw attention. */
+
+.study {
+  max-width: 40rem;
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.study__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.study__deck {
+  font-weight: 700;
+  font-size: var(--font-size-lg);
+}
+
+.study__counts {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.study__count {
+  text-align: center;
+  min-width: 3.5rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+.study__count dt {
+  font-size: var(--font-size-sm);
+}
+
+.study__count dd {
+  font-weight: 700;
+  font-size: var(--font-size-lg);
+}
+
+.study__count--success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.study__count--danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.study__progress {
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+  overflow: hidden;
+}
+
+.study__progress span {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+  transition: inline-size var(--duration-fast);
+}
+
+.study__footer {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.study-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-6) var(--space-5);
+  min-height: 18rem;
+  display: grid;
+  align-content: center;
+  gap: var(--space-5);
+  text-align: center;
+  perspective: 800px;
+}
+
+.study-card__label {
+  font-size: var(--font-size-sm);
+  color: var(--color-ink-muted);
+  margin-bottom: var(--space-1);
+}
+
+.study-card__text {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.study-card__face--answer {
+  border-top: 1px dashed var(--color-border);
+  padding-top: var(--space-4);
+  /* Visual only: the answer is already in the DOM and readable during the flip. */
+  animation: flip-in var(--duration-flip) ease-out;
+  transform-origin: center top;
+}
+
+.study-card__face--answer .study-card__text {
+  color: var(--color-primary-strong);
+}
+
+.study-card__actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.study-card__actions .button {
+  min-width: 8rem;
+  min-height: 3rem;
+}
+
+.study-card__hint {
+  font-size: 0.75rem;
+}
+
+.button--success {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: #fff;
+}
+
+.button--success:hover {
+  background: #256a42;
+}
+
+@keyframes flip-in {
+  from {
+    transform: rotateX(-80deg);
+    opacity: 0.2;
+  }
+  to {
+    transform: rotateX(0);
+    opacity: 1;
+  }
+}
+
+/* ---------- Summary and launcher ---------- */
+
+.summary {
+  max-width: 40rem;
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-3);
+}
+
+.stat {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+}
+
+.stat dt {
+  font-size: var(--font-size-sm);
+  color: var(--color-ink-muted);
+}
+
+.stat dd {
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+}
+
+.stat--success dd { color: var(--color-success); }
+.stat--danger dd { color: var(--color-danger); }
+.stat--accent dd { color: var(--color-accent); }
+
+.launcher-row {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.launcher-row__title {
+  font-size: var(--font-size-lg);
+}
+
+.start-study {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.start-study__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .study-card {
+    padding: var(--space-5) var(--space-4);
+    min-height: 14rem;
+  }
+
+  .study-card__text {
+    font-size: var(--font-size-lg);
+  }
+
+  .study-card__actions .button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}

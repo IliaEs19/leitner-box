@@ -4,18 +4,17 @@ import { BoxBadge } from '../components/BoxBadge'
 import { CardForm } from '../components/CardForm'
 import { ConfirmDialog } from '../components/Dialog'
 import { EmptyState } from '../components/EmptyState'
+import { StartStudy } from '../components/StartStudy'
 import { getDeckStats } from '../domain/decks'
 import { createId } from '../domain/id'
 import { isDue } from '../domain/leitner'
-import { useNow } from '../hooks/useNow'
 import { useAppStore } from '../state/storeContext'
 import type { Flashcard } from '../types'
 import { formatNumber, formatRelative } from '../utils/format'
 
 export default function DeckPage() {
   const { deckId } = useParams()
-  const { data, dispatch } = useAppStore()
-  const now = useNow()
+  const { data, now, dispatch } = useAppStore()
   const [editingId, setEditingId] = useState<string | null>(null)
   const [cardToDelete, setCardToDelete] = useState<Flashcard | null>(null)
 
@@ -47,6 +46,7 @@ export default function DeckPage() {
       <p className="muted">
         {formatNumber(stats.total)} کارت، {formatNumber(stats.due)} کارت آماده مرور
       </p>
+      <StartStudy deckId={deck.id} />
 
       <section className="panel">
         <h2 className="panel__title">کارت جدید</h2>
