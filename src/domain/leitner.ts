@@ -60,11 +60,14 @@ export function getDueCards(cards: Flashcard[], deckId: string, now: number): Fl
     .sort((a, b) => a.nextReviewAt - b.nextReviewAt || a.createdAt - b.createdAt)
 }
 
-/** Earliest review time among the deck's cards, or null when the deck is empty. */
-export function getNextReviewAt(cards: Flashcard[], deckId: string): number | null {
+/**
+ * Earliest review time among the deck's cards (or all cards when no deck is
+ * given), or null when there are no cards.
+ */
+export function getNextReviewAt(cards: Flashcard[], deckId?: string): number | null {
   let earliest: number | null = null
   for (const card of cards) {
-    if (card.deckId !== deckId) continue
+    if (deckId !== undefined && card.deckId !== deckId) continue
     if (earliest === null || card.nextReviewAt < earliest) earliest = card.nextReviewAt
   }
   return earliest

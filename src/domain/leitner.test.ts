@@ -70,4 +70,9 @@ describe('due cards', () => {
     expect(getNextReviewAt(cards, 'd1')).toBe(100)
     expect(getNextReviewAt(cards, 'missing')).toBeNull()
   })
+
+  it('finds the nearest next review time across all decks', () => {
+    expect(getNextReviewAt(cards)).toBe(0)
+    expect(getNextReviewAt([])).toBeNull()
+  })
 })

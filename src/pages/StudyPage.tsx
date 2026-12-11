@@ -7,6 +7,7 @@ import { StartStudy } from '../components/StartStudy'
 import { StudyCard } from '../components/StudyCard'
 import { getDeckStats } from '../domain/decks'
 import { emptyHistory, record, redo, undo, type History } from '../domain/history'
+import { getNextReviewAt } from '../domain/leitner'
 import {
   answerCurrent,
   currentCardId,
@@ -16,7 +17,7 @@ import {
 } from '../domain/session'
 import { useAppStore } from '../state/storeContext'
 import type { ReviewResult, SessionSummary, StudySession } from '../types'
-import { formatNumber } from '../utils/format'
+import { formatDateTime, formatNumber, formatRelative } from '../utils/format'
 import '../styles/study.css'
 
 export default function StudyPage() {
@@ -39,6 +40,7 @@ function StudyLauncher() {
   const decks = data.decks
     .map((deck) => ({ deck, due: getDeckStats(data.cards, deck.id, now).due }))
     .filter((item) => item.due > 0)
+  const nextReviewAt = decks.length === 0 ? getNextReviewAt(data.cards) : null
 
   return (
     <div className="page">
@@ -52,7 +54,9 @@ function StudyLauncher() {
             </Link>
           }
         >
-          وقتی زمان مرور کارت‌ها برسد، مجموعه‌هایشان اینجا نمایش داده می‌شوند.
+          {nextReviewAt === null
+            ? 'هنوز کارتی نساخته‌اید. اول در یک مجموعه کارت اضافه کنید.'
+            : `نزدیک‌ترین مرور بعدی ${formatRelative(nextReviewAt, now)} (${formatDateTime(nextReviewAt)}) است.`}
         </EmptyState>
       ) : (
         <ul className="card-list">
