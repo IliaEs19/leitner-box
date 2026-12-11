@@ -11,6 +11,7 @@ import { getNextReviewAt } from '../domain/leitner'
 import {
   answerCurrent,
   currentCardId,
+  getSessionProgress,
   isSessionComplete,
   summarizeSession,
   type ReviewOutcome,
@@ -89,9 +90,8 @@ function ActiveSession({ session, onFinished }: ActiveSessionProps) {
   const deck = data.decks.find((item) => item.id === session.deckId)
   const cardId = currentCardId(session)
   const card = data.cards.find((item) => item.id === cardId)
+  const progress = getSessionProgress(session)
   const answered = session.answers.length
-  const correct = session.answers.filter((answer) => answer.result === 'correct').length
-  const timedOutCount = session.answers.filter((answer) => answer.timedOut).length
   const lastAnswer = session.answers.at(-1)
   const timed = session.mode === 'timed'
 
@@ -161,23 +161,22 @@ function ActiveSession({ session, onFinished }: ActiveSessionProps) {
         <div>
           <p className="study__deck">{deck?.name ?? 'مجموعه'}</p>
           <p className="muted">
-            {timed ? 'زمان‌دار · ' : ''}کارت {formatNumber(Math.min(answered + 1, session.queue.length))} از{' '}
-            {formatNumber(session.queue.length)}
+            {timed ? 'زمان‌دار · ' : ''}کارت {formatNumber(progress.position)} از {formatNumber(progress.total)}
           </p>
         </div>
         <dl className="study__counts">
           <div className="study__count study__count--success">
             <dt>درست</dt>
-            <dd>{formatNumber(correct)}</dd>
+            <dd>{formatNumber(progress.correct)}</dd>
           </div>
           <div className="study__count study__count--danger">
             <dt>غلط</dt>
-            <dd>{formatNumber(answered - correct)}</dd>
+            <dd>{formatNumber(progress.wrong)}</dd>
           </div>
           {timed && (
             <div className="study__count study__count--accent">
               <dt>اتمام زمان</dt>
-              <dd>{formatNumber(timedOutCount)}</dd>
+              <dd>{formatNumber(progress.timedOut)}</dd>
             </div>
           )}
         </dl>
@@ -188,10 +187,10 @@ function ActiveSession({ session, onFinished }: ActiveSessionProps) {
         role="progressbar"
         aria-label="پیشرفت جلسه"
         aria-valuemin={0}
-        aria-valuemax={session.queue.length}
+        aria-valuemax={progress.total}
         aria-valuenow={answered}
       >
-        <span style={{ inlineSize: `${(answered / session.queue.length) * 100}%` }} />
+        <span style={{ inlineSize: `${(answered / progress.total) * 100}%` }} />
       </div>
 
       {timed && lastAnswer?.timedOut && (

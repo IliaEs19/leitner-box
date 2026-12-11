@@ -68,21 +68,46 @@ export function answerCurrent(
   }
 }
 
-export function summarizeSession(session: StudySession, endedAt: number): SessionSummary {
+export interface SessionProgress {
+  /** Cards in the session queue. */
+  total: number
+  answered: number
+  /** 1-based number of the card on screen; equals `total` once every card is answered. */
+  position: number
+  correct: number
+  wrong: number
+  timedOut: number
+}
+
+/** Live counts shown during a session; the end-of-session summary builds on them. */
+export function getSessionProgress(session: StudySession): SessionProgress {
+  const total = session.queue.length
   const answered = session.answers.length
   const correct = session.answers.filter((answer) => answer.result === 'correct').length
   return {
-    deckId: session.deckId,
-    mode: session.mode,
-    total: session.queue.length,
+    total,
     answered,
+    position: Math.min(answered + 1, total),
     correct,
     wrong: answered - correct,
+    timedOut: session.answers.filter((answer) => answer.timedOut).length,
+  }
+}
+
+export function summarizeSession(session: StudySession, endedAt: number): SessionSummary {
+  const { total, answered, correct, wrong, timedOut } = getSessionProgress(session)
+  return {
+    deckId: session.deckId,
+    mode: session.mode,
+    total,
+    answered,
+    correct,
+    wrong,
     successRate: answered === 0 ? 0 : Math.round((correct / answered) * 100),
     durationMs: Math.max(0, endedAt - session.startedAt),
     boxChanged: session.answers.filter((answer) => answer.fromBox !== answer.toBox).length,
-    timedOut: session.answers.filter((answer) => answer.timedOut).length,
-    endedEarly: answered < session.queue.length,
+    timedOut,
+    endedEarly: answered < total,
   }
 }
 
